@@ -2,18 +2,28 @@ from abc import ABC, abstractmethod
 from playwright.sync_api import sync_playwright
 from bs4 import BeautifulSoup
 import dateparser
-from datetime import datetime
+import nest_asyncio
 
 
 class BaseScraper(ABC):
     def scrape_article(self, url: str) -> dict:
-        page = self._fetch_page(url)
-        title = self._extract_title(page)
-        html_content = self._extract_content(page)
-        raw_date = self._extract_publication_date(page)
-        plain_text = self._clean_html_to_text(html_content)
-        formatted_date = self._normalize_date(raw_date)
-        page.context.browser.close()
+        nest_asyncio.apply()
+        playwright = None
+        page = None
+
+        try:
+            playwright, page = self._fetch_page(url)
+            title = self._extract_title(page)
+            html_content = self._extract_content(page)
+            raw_date = self._extract_publication_date(page)
+            plain_text = self._clean_html_to_text(html_content)
+            formatted_date = self._normalize_date(raw_date)
+        finally:
+            if page:
+                page.context.browser.close()
+            if playwright:
+                playwright.stop()
+
         return {
             "title": title,
             "original_content": html_content,
@@ -50,13 +60,13 @@ class BaseScraper(ABC):
 
         return date.strftime("%d.%m.%Y %H:%M:%S")
 
-    def _fetch_page(self, url: str) -> str:
+    def _fetch_page(self, url: str):
         p = sync_playwright().start()
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
-        page.goto(url)
-        page.wait_for_load_state("networkidle")
-        return page
+        page.goto(url, timeout=60000)
+        page.wait_for_load_state("networkidle", timeout=60000)
+        return (p, page)
 
     @abstractmethod
     def _extract_title(self, page) -> str:
