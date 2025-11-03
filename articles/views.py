@@ -8,9 +8,8 @@ class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         queryset = Article.objects.all().order_by("-created_at")
-        source = self.request.query_params.get("source")
 
-        if source:
-            queryset = queryset.filter(source_url__contains=source)
+        if source := self.request.query_params.get("source"):
+            queryset = queryset.filter(source_url__icontains=source)
 
         return queryset

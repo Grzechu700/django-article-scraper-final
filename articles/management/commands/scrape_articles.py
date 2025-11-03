@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 import subprocess
 import sys
+import shlex
 
 
 class Command(BaseCommand):
@@ -21,7 +22,7 @@ class Command(BaseCommand):
 
             try:
                 result = subprocess.run(
-                    [sys.executable, 'scrape_single.py', url],
+                    [sys.executable, 'scrape_single.py', shlex.quote(url)],
                     capture_output=True,
                     text=True,
                     timeout=120  # 2 minutes max per article
@@ -33,7 +34,8 @@ class Command(BaseCommand):
                     self.stdout.write(self.style.ERROR(result.stderr.strip()))
 
             except subprocess.TimeoutExpired:
-                self.stdout.write(self.style.ERROR(f'❌ Timeout (120s exceeded)'))
+                self.stdout.write(self.style.ERROR('❌ Timeout (120s exceeded)'))
+
             except Exception as e:
                 self.stdout.write(self.style.ERROR(f'❌ Error: {str(e)}'))
 

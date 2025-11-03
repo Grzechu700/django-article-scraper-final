@@ -273,7 +273,7 @@ Każdy błąd jest logowany z kontekstem.
 
 ### Ograniczenia
 
-1. **Scraping sequencyjny** - artykuły są scrapowane jeden po drugim (można zoptymalizować przez async/parallel)
+1. **Scraping sekwencyjny** - artykuły są scrapowane jeden po drugim (można zoptymalizować przez async/parallel)
 2. **Timeout 60s** - bardzo wolne strony mogą przekroczyć timeout
 3. **Tylko GET operations** - API jest read-only (zgodnie z wymaganiami)
 4. **Brak autentykacji** - API jest publiczne (można dodać DRF authentication)
@@ -316,7 +316,7 @@ for article in Article.objects.all():
 
 ## 🚀 Potencjalne rozszerzenia
 
-- **Async scraping** - równoległe scrapowanie dla szybszości
+- **Async scraping** - równoległe scrapowanie dla szybkości
 - **Celery tasks** - okresowe automatyczne scraping
 - **Admin panel** - zarządzanie artykułami przez Django Admin
 - **Testy jednostkowe** - pytest + fixtures

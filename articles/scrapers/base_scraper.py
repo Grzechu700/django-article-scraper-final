@@ -1,28 +1,34 @@
 from abc import ABC, abstractmethod
+from contextlib import contextmanager
 from playwright.sync_api import sync_playwright
 from bs4 import BeautifulSoup
 import dateparser
 import nest_asyncio
 
 
+@contextmanager
+def page_context(url: str):
+    """
+    Context manager for Playwright page lifecycle.
+    Automatically handles browser startup, navigation, and cleanup.
+    """
+    with sync_playwright() as p, p.chromium.launch(headless=True) as browser:
+        page = browser.new_page()
+        page.goto(url, timeout=60000)
+        page.wait_for_load_state("networkidle", timeout=60000)
+        yield page
+
+
 class BaseScraper(ABC):
     def scrape_article(self, url: str) -> dict:
         nest_asyncio.apply()
-        playwright = None
-        page = None
 
-        try:
-            playwright, page = self._fetch_page(url)
+        with page_context(url) as page:
             title = self._extract_title(page)
             html_content = self._extract_content(page)
             raw_date = self._extract_publication_date(page)
             plain_text = self._clean_html_to_text(html_content)
             formatted_date = self._normalize_date(raw_date)
-        finally:
-            if page:
-                page.context.browser.close()
-            if playwright:
-                playwright.stop()
 
         return {
             "title": title,
@@ -36,8 +42,7 @@ class BaseScraper(ABC):
         soup = BeautifulSoup(html_content, "html.parser")
         text = soup.get_text()
         stripped_text = text.strip()
-        cleaned = " ".join(stripped_text.split())
-        return cleaned
+        return " ".join(stripped_text.split())
 
     def _normalize_date(self, date_string: str) -> str:
         """
@@ -60,13 +65,6 @@ class BaseScraper(ABC):
 
         return date.strftime("%d.%m.%Y %H:%M:%S")
 
-    def _fetch_page(self, url: str):
-        p = sync_playwright().start()
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        page.goto(url, timeout=60000)
-        page.wait_for_load_state("networkidle", timeout=60000)
-        return (p, page)
 
     @abstractmethod
     def _extract_title(self, page) -> str:
