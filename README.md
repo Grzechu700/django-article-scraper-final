@@ -38,6 +38,43 @@ articles/scrapers/
 - Wspólna logika (Playwright, czyszczenie HTML, normalizacja dat) w jednym miejscu
 - Separacja odpowiedzialności (każdy scraper wie tylko o swojej strukturze HTML)
 
+## 🐳 Quick Start z Docker (Rekomendowane)
+
+Najszybszy sposób uruchomienia projektu - bez instalacji PostgreSQL!
+
+### Wymagania
+- Docker Desktop zainstalowany
+- Docker Compose (zazwyczaj dołączony do Docker Desktop)
+
+### Uruchomienie
+```bash
+# Sklonuj repo
+git clone https://github.com/Grzechu700/django-article-scraper.git
+cd django-article-scraper
+
+# Uruchom wszystko jedną komendą!
+docker-compose up --build
+
+# Aplikacja dostępna na: http://localhost:8000
+# API: http://localhost:8000/api/articles/
+```
+
+### Scraping artykułów (w Docker)
+```bash
+# W nowym terminalu:
+docker-compose exec web python manage.py scrape_articles
+```
+
+### Zatrzymanie
+```bash
+docker-compose down
+
+# Usuń również wolumeny (baza danych):
+docker-compose down -v
+```
+
+---
+
 ## 📦 Instalacja
 
 ### 1. Wymagania wstępne
